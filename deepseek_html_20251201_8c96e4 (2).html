@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Swap Validation Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 18px;
+        }
+
+        .rules-section {
+            background: #e8f4fc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #3498db;
+        }
+
+        .rules-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .rules-section ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+
+        .rules-section li {
+            margin-bottom: 8px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .rules-section li:before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+        }
+
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .employee-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .employee-card:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .employee-card h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .week-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .week-section h4 {
+            color: #495057;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .time-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .time-input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            text-align: center;
+            width: 80px;
+        }
+
+        .day-select {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            width: 120px;
+        }
+
+        .username-input {
+            padding: 10px 15px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            width: 100%;
+            text-align: center;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .validate-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .validate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .reset-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .example-btn {
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-valid {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .result-invalid {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .result-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .result-details {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .detail-item {
+            margin: 8px 0;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .detail-valid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .detail-invalid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3498db, transparent);
+            margin: 20px 0;
+        }
+
+        .week-note {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .calculation-details {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .day-calculation {
+            font-family: monospace;
+            background: #f8f9fa;
+            padding: 5px;
+            border-radius: 3px;
+            margin: 2px 0;
+            font-size: 12px;
+        }
+
+        .day-number {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .violation {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔄 Shift Swap Validation Tool</h1>
+            <p>Validate shift swaps between employees according to company rules</p>
+        </div>
+
+        <div class="rules-section">
+            <h3>📋 Validation Rules:</h3>
+            <ul>
+                <li>Minimum 12 hours rest between shift end and next shift start</li>
+                <li>Maximum 6 consecutive working days across weeks</li>
+                <li>Week starts on Sunday and ends on Saturday</li>
+            </ul>
+            <div class="week-note">📅 Days are numbered: Sun=1, Mon=2, Tue=3, Wed=4, Thu=5, Fri=6, Sat=7 (Current week)<br>
+            Next week: Sun=8, Mon=9, Tue=10, Wed=11, Thu=12, Fri=13, Sat=14</div>
+        </div>
+
+        <div class="input-section">
+            <!-- Employee 1 -->
+            <div class="employee-card">
+                <h3>👤 Employee 1</h3>
+                <input type="text" class="username-input" id="user1_name" placeholder="Employee 1 Name" value="John">
+
+                <div class="week-section">
+                    <h4>📅 Current Week</h4>
+                    <div class="form-group">
+                        <label>Shift Times:</label>
+                        <div class="time-inputs">
+                            From <input type="text" class="time-input" id="user1_current_start" value="9 PM" placeholder="9 PM">
+                            To <input type="text" class="time-input" id="user1_current_end" value="6 AM" placeholder="6 AM">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Days Off:</label>
+                        <div class="time-inputs">
+                            <select class="day-select" id="user1_current_off1">
+                                <option value="1">Sunday</option>
+                                <option value="2">Monday</option>
+                                <option value="3">Tuesday</option>
+                                <option value="4">Wednesday</option>
+                                <option value="5">Thursday</option>
+                                <option value="6">Friday</option>
+                                <option value="7">Saturday</option>
+                            </select>
+                            <select class="day-select" id="user1_current_off2">
+                                <option value="2">Monday</option>
+                                <option value="1">Sunday</option>
+                                <option value="3">Tuesday</option>
+                                <option value="4">Wednesday</option>
+                                <option value="5">Thursday</option>
+                                <option value="6">Friday</option>
+                                <option value="7">Saturday</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="week-section">
+                    <h4>📅 Next Week</h4>
+                    <div class="form-group">
+                        <label>Shift Times:</label>
+                        <div class="time-inputs">
+                            From <input type="text" class="time-input" id="user1_next_start" value="8 AM" placeholder="8 AM">
+                            To <input type="text" class="time-input" id="user1_next_end" value="5 PM" placeholder="5 PM">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Days Off:</label>
+                        <div class="time-inputs">
+                            <select class="day-select" id="user1_next_off1">
+                                <option value="8">Sunday</option>
+                                <option value="9">Monday</option>
+                                <option value="10">Tuesday</option>
+                                <option value="11">Wednesday</option>
+                                <option value="12">Thursday</option>
+                                <option value="13">Friday</option>
+                                <option value="14">Saturday</option>
+                            </select>
+                            <select class="day-select" id="user1_next_off2">
+                                <option value="9">Monday</option>
+                                <option value="8">Sunday</option>
+                                <option value="10">Tuesday</option>
+                                <option value="11">Wednesday</option>
+                                <option value="12">Thursday</option>
+                                <option value="13">Friday</option>
+                                <option value="14">Saturday</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee 2 -->
+            <div class="employee-card">
+                <h3>👤 Employee 2</h3>
+                <input type="text" class="username-input" id="user2_name" placeholder="Employee 2 Name" value="Mike">
+
+                <div class="week-section">
+                    <h4>📅 Current Week</h4>
+                    <div class="form-group">
+                        <label>Shift Times:</label>
+                        <div class="time-inputs">
+                            From <input type="text" class="time-input" id="user2_current_start" value="6 AM" placeholder="6 AM">
+                            To <input type="text" class="time-input" id="user2_current_end" value="3 PM" placeholder="3 PM">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Days Off:</label>
+                        <div class="time-inputs">
+                            <select class="day-select" id="user2_current_off1">
+                                <option value="3">Tuesday</option>
+                                <option value="1">Sunday</option>
+                                <option value="2">Monday</option>
+                                <option value="4">Wednesday</option>
+                                <option value="5">Thursday</option>
+                                <option value="6">Friday</option>
+                                <option value="7">Saturday</option>
+                            </select>
+                            <select class="day-select" id="user2_current_off2">
+                                <option value="4">Wednesday</option>
+                                <option value="1">Sunday</option>
+                                <option value="2">Monday</option>
+                                <option value="3">Tuesday</option>
+                                <option value="5">Thursday</option>
+                                <option value="6">Friday</option>
+                                <option value="7">Saturday</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="week-section">
+                    <h4>📅 Next Week</h4>
+                    <div class="form-group">
+                        <label>Shift Times:</label>
+                        <div class="time-inputs">
+                            From <input type="text" class="time-input" id="user2_next_start" value="8 AM" placeholder="8 AM">
+                            To <input type="text" class="time-input" id="user2_next_end" value="5 PM" placeholder="5 PM">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Days Off:</label>
+                        <div class="time-inputs">
+                            <select class="day-select" id="user2_next_off1">
+                                <option value="8">Sunday</option>
+                                <option value="9">Monday</option>
+                                <option value="10">Tuesday</option>
+                                <option value="11">Wednesday</option>
+                                <option value="12">Thursday</option>
+                                <option value="13">Friday</option>
+                                <option value="14">Saturday</option>
+                            </select>
+                            <select class="day-select" id="user2_next_off2">
+                                <option value="9">Monday</option>
+                                <option value="8">Sunday</option>
+                                <option value="10">Tuesday</option>
+                                <option value="11">Wednesday</option>
+                                <option value="12">Thursday</option>
+                                <option value="13">Friday</option>
+                                <option value="14">Saturday</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="controls">
+            <button class="reset-btn" onclick="resetForm()">🔄 Reset Form</button>
+            <button class="example-btn" onclick="loadYourExample()">🚫 Load Your Example</button>
+            <button class="validate-btn" onclick="validateSwap()">✅ Validate Swap</button>
+        </div>
+
+        <div id="resultSection" class="result-section">
+            <!-- Results will appear here -->
+        </div>
+    </div>
+
+    <script>
+        function validateSwap() {
+            // Collect employee data
+            const user1 = getUserData(1);
+            const user2 = getUserData(2);
+            
+            // Apply validation rules
+            const rest1 = checkRestPeriod(user1.current.end, user2.next.start);
+            const rest2 = checkRestPeriod(user2.current.end, user1.next.start);
+            
+            // CORRECTED: Calculate consecutive days using actual day numbers across weeks
+            const daysForUser1 = calculateConsecutiveWorkingDays(user1.current.offDays, user2.next.offDays, user1.name);
+            const daysForUser2 = calculateConsecutiveWorkingDays(user2.current.offDays, user1.next.offDays, user2.name);
+            
+            // Prepare results
+            const allValid = rest1.valid && rest2.valid && daysForUser1.valid && daysForUser2.valid;
+            
+            const resultDiv = document.getElementById('resultSection');
+            resultDiv.className = `result-section ${allValid ? 'result-valid' : 'result-invalid'}`;
+            
+            let resultHTML = `
+                <div class="result-title">
+                    ${allValid ? '✅ Swap Approved' : '❌ Swap Rejected'}
+                </div>
+                <div>Swap between <strong>${user1.name}</strong> and <strong>${user2.name}</strong></div>
+                
+                <div class="result-details">
+                    <div class="detail-item ${rest1.valid ? 'detail-valid' : 'detail-invalid'}">
+                        ${rest1.valid ? '✅' : '❌'} ${user1.name}: ${rest1.hours} hours rest
+                    </div>
+                    <div class="detail-item ${rest2.valid ? 'detail-valid' : 'detail-invalid'}">
+                        ${rest2.valid ? '✅' : '❌'} ${user2.name}: ${rest2.hours} hours rest
+                    </div>
+                    <div class="detail-item ${daysForUser1.valid ? 'detail-valid' : 'detail-invalid'}">
+                        ${daysForUser1.valid ? '✅' : '❌'} ${user1.name}: ${daysForUser1.consecutiveDays} consecutive working days
+                        <div class="calculation-details">
+                            ${daysForUser1.calculation}
+                        </div>
+                    </div>
+                    <div class="detail-item ${daysForUser2.valid ? 'detail-valid' : 'detail-invalid'}">
+                        ${daysForUser2.valid ? '✅' : '❌'} ${user2.name}: ${daysForUser2.consecutiveDays} consecutive working days
+                        <div class="calculation-details">
+                            ${daysForUser2.calculation}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            if (!allValid) {
+                resultHTML += `
+                    <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 5px;">
+                        <strong>Note:</strong> ${getRejectionReason(rest1, rest2, daysForUser1, daysForUser2, user1.name, user2.name)}
+                    </div>
+                `;
+            }
+            
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
+            
+            // Scroll to results
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function getUserData(userNum) {
+            const prefix = `user${userNum}`;
+            return {
+                name: document.getElementById(`${prefix}_name`).value,
+                current: {
+                    start: document.getElementById(`${prefix}_current_start`).value,
+                    end: document.getElementById(`${prefix}_current_end`).value,
+                    offDays: [
+                        parseInt(document.getElementById(`${prefix}_current_off1`).value),
+                        parseInt(document.getElementById(`${prefix}_current_off2`).value)
+                    ]
+                },
+                next: {
+                    start: document.getElementById(`${prefix}_next_start`).value,
+                    end: document.getElementById(`${prefix}_next_end`).value,
+                    offDays: [
+                        parseInt(document.getElementById(`${prefix}_next_off1`).value),
+                        parseInt(document.getElementById(`${prefix}_next_off2`).value)
+                    ]
+                }
+            };
+        }
+        
+        function checkRestPeriod(endTimeStr, startTimeStr) {
+            const endTime = parseTime(endTimeStr);
+            const startTime = parseTime(startTimeStr);
+            
+            let hours;
+            if (startTime > endTime) {
+                hours = startTime - endTime;
+            } else {
+                hours = (24 - endTime) + startTime;
+            }
+            
+            return {
+                valid: hours >= 12,
+                hours: hours.toFixed(1)
+            };
+        }
+        
+        // CORRECTED: Calculate consecutive working days using actual day numbers
+        function calculateConsecutiveWorkingDays(currentOffDays, nextOffDays, employeeName) {
+            const dayNames = {
+                1: 'Sunday', 2: 'Monday', 3: 'Tuesday', 4: 'Wednesday', 
+                5: 'Thursday', 6: 'Friday', 7: 'Saturday',
+                8: 'Sunday', 9: 'Monday', 10: 'Tuesday', 11: 'Wednesday',
+                12: 'Thursday', 13: 'Friday', 14: 'Saturday'
+            };
+            
+            // Get the LAST off day in current week (highest number between 1-7)
+            const currentLastOffDay = Math.max(...currentOffDays.filter(day => day <= 7));
+            
+            // Get the FIRST off day in next week (lowest number between 8-14)
+            const nextFirstOffDay = Math.min(...nextOffDays.filter(day => day >= 8));
+            
+            let consecutiveDays = 0;
+            let workingDays = [];
+            let calculation = '';
+            
+            // Count working days from day after last off day to day before first off day
+            for (let day = currentLastOffDay + 1; day < nextFirstOffDay; day++) {
+                consecutiveDays++;
+                workingDays.push(`<span class="day-number">${day}</span> (${dayNames[day]})`);
+            }
+            
+            calculation = `
+                Last off: Day <span class="day-number">${currentLastOffDay}</span> (${dayNames[currentLastOffDay]})<br>
+                First off: Day <span class="day-number">${nextFirstOffDay}</span> (${dayNames[nextFirstOffDay]})<br>
+                Working days: <span class="day-number">${consecutiveDays}</span> days<br>
+                ${workingDays.length > 0 ? 'Days: ' + workingDays.join(' → ') : 'No working days between'}
+            `;
+            
+            const valid = consecutiveDays <= 6;
+            
+            if (!valid) {
+                calculation += `<br><span class="violation">❌ EXCEEDS 6 DAY LIMIT!</span>`;
+            }
+            
+            return {
+                valid: valid,
+                consecutiveDays: consecutiveDays,
+                calculation: calculation
+            };
+        }
+        
+        function parseTime(timeStr) {
+            const match = timeStr.match(/(\d+)\s*(AM|PM)/i);
+            if (match) {
+                let hours = parseInt(match[1]);
+                const period = match[2].toUpperCase();
+                
+                if (period === 'PM' && hours !== 12) hours += 12;
+                if (period === 'AM' && hours === 12) hours = 0;
+                
+                return hours;
+            }
+            return 12;
+        }
+        
+        function getRejectionReason(rest1, rest2, days1, days2, name1, name2) {
+            const reasons = [];
+            if (!rest1.valid) reasons.push(`${name1} has insufficient rest`);
+            if (!rest2.valid) reasons.push(`${name2} has insufficient rest`);
+            if (!days1.valid) reasons.push(`${name1} would work ${days1.consecutiveDays} consecutive days`);
+            if (!days2.valid) reasons.push(`${name2} would work ${days2.consecutiveDays} consecutive days`);
+            return reasons.join(', ');
+        }
+        
+        function resetForm() {
+            document.getElementById('user1_name').value = 'John';
+            document.getElementById('user2_name').value = 'Mike';
+            
+            // Reset to default values
+            const defaults = {
+                'user1_current_start': '9 PM', 'user1_current_end': '6 AM',
+                'user1_next_start': '8 AM', 'user1_next_end': '5 PM',
+                'user2_current_start': '6 AM', 'user2_current_end': '3 PM', 
+                'user2_next_start': '8 AM', 'user2_next_end': '5 PM'
+            };
+            
+            for (const [id, value] of Object.entries(defaults)) {
+                document.getElementById(id).value = value;
+            }
+            
+            // Reset day selections
+            document.getElementById('user1_current_off1').value = '1';
+            document.getElementById('user1_current_off2').value = '2';
+            document.getElementById('user1_next_off1').value = '12';
+            document.getElementById('user1_next_off2').value = '13';
+            
+            document.getElementById('user2_current_off1').value = '3';
+            document.getElementById('user2_current_off2').value = '4';
+            document.getElementById('user2_next_off1').value = '12';
+            document.getElementById('user2_next_off2').value = '13';
+            
+            document.getElementById('resultSection').style.display = 'none';
+        }
+        
+        function loadYourExample() {
+            // Your example: Current off Sunday & Monday (1,2), Next off Tuesday & Wednesday (10,11)
+            document.getElementById('user1_current_off1').value = '1'; // Sunday
+            document.getElementById('user1_current_off2').value = '2'; // Monday
+            
+            document.getElementById('user2_next_off1').value = '10'; // Tuesday
+            document.getElementById('user2_next_off2').value = '11'; // Wednesday
+            
+            alert('🚫 Your example loaded: Current off Sun/Mon (1,2), Next off Tue/Wed (10,11) - Should show 7 consecutive days (3,4,5,6,7,8,9)');
+        }
+        
+        // Initialize default values
+        window.onload = function() {
+            resetForm();
+        };
+    </script>
+</body>
+</html>
